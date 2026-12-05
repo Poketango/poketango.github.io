@@ -58,8 +58,8 @@ def main():
             set_noindex(f, off)
             rel = os.path.relpath(f, ROOT).replace(os.sep, "/")
             (noidx if off else indexed).add(rel)
-    # 転送だけのページ
-    for extra in ("home.html", "oauth.html"):
+    # 転送だけのページと、自分の記録しか出ないページ
+    for extra in ("home.html", "oauth.html", "bookmarks.html"):
         p = os.path.join(ROOT, extra)
         if os.path.exists(p):
             set_noindex(p, True)
