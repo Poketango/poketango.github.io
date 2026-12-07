@@ -110,6 +110,40 @@
         if (last && !last.classList.contains("gad")) place(root, "append");
     }
 
-    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run);
-    else run();
+    // ---------------------------------------------------------
+    // AdSense が埋まらなかった枠には、忍者AdMax（審査なし）の広告を入れる
+    // AdSense が承認されて埋まるようになれば、こちらは自動で使われなくなる
+    // ---------------------------------------------------------
+    const ADMAX_ID = "ef7a0ae682f27175c1ee44a18d04c65e"; // 広告枠 monspe_300x250
+    const ADMAX_MAX = 2;
+    const extra = document.createElement("style");
+    extra.textContent = `.gad.gad-admax{height:auto!important;margin:18px auto!important;overflow:visible!important}
+    .gad-admax .admax-ads{display:inline-block;width:300px;height:250px}`;
+    document.head.appendChild(extra);
+    function admaxFallback() {
+        let n = 0;
+        document.querySelectorAll(".gad").forEach(box => {
+            if (n >= ADMAX_MAX) return;
+            const ins = box.querySelector("ins.adsbygoogle");
+            if (ins && ins.getAttribute("data-ad-status") === "filled") return;
+            if (box.getBoundingClientRect().width < 300) return;
+            box.classList.add("gad-admax");
+            box.innerHTML = '<span class="gad-l">' + LABEL + '</span><div class="admax-ads" data-admax-id="' + ADMAX_ID + '"></div>';
+            (window.admaxads = window.admaxads || []).push({ admax_id: ADMAX_ID, type: "banner" });
+            n++;
+        });
+        if (n && !document.querySelector('script[src*="adm.shinobi.jp/st/t.js"]')) {
+            const s = document.createElement("script");
+            s.async = true; s.charset = "utf-8";
+            s.src = "https://adm.shinobi.jp/st/t.js";
+            document.body.appendChild(s);
+        }
+    }
+
+    function start() {
+        run();
+        setTimeout(admaxFallback, 3500);
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+    else start();
 })();
